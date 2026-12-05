@@ -201,8 +201,8 @@
   async function commitMany(files, message) {
     var ref = await gh('GET', R() + '/git/ref/heads/' + encodeURIComponent(CFG.branch));
     var head = await gh('GET', R() + '/git/commits/' + ref.object.sha);
-    for (var i = 0; i < files.length; i += 200) {
-      var part = files.slice(i, i + 200);
+    for (var i = 0; i < files.length; i += 50) {
+      var part = files.slice(i, i + 50);
       var t = await gh('POST', R() + '/git/trees', { base_tree: head.tree.sha, tree: part.map(function (f) { return { path: f.path, mode: '100644', type: 'blob', content: fmt(f.data) } }) });
       var c = await gh('POST', R() + '/git/commits', { message: message, tree: t.sha, parents: [head.sha] });
       await gh('PATCH', R() + '/git/refs/heads/' + encodeURIComponent(CFG.branch), { sha: c.sha });
